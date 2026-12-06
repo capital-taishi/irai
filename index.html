@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>工事のご依頼｜株式会社大志</title>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1f2328; --sub: #646b73; --line: #e2e5e9;
+    --accent: #1a73e8; --accent-bg: #e8f0fe; --danger: #d93025; --danger-bg: #fce8e6; --ok: #188038; --ok-bg: #e6f4ea;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-size: 16px; line-height: 1.6; }
+  button, input, textarea { font: inherit; color: inherit; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  header .in { max-width: 640px; margin: 0 auto; }
+  header h1 { font-size: 19px; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--sub); font-size: 13px; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px 16px 40px; }
+  .lead { font-size: 14px; color: var(--sub); margin: 2px 2px 14px; }
+  .sec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .sec h2 { font-size: 15px; margin: 0 0 12px; }
+  .f { margin-bottom: 14px; } .f:last-child { margin-bottom: 0; }
+  .f > label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+  .req, .opt { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+  .req { background: var(--danger); color: #fff; } .opt { background: #e8eaed; color: var(--sub); }
+  input, textarea { width: 100%; padding: 11px 12px; border: 1px solid #cfd4da; border-radius: 10px; background: #fff; font-size: 16px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent-bg); border-color: var(--accent); }
+  input.bad, textarea.bad { border-color: var(--danger); background: var(--danger-bg); }
+  input[readonly] { background: #f1f3f4; color: var(--sub); }
+  textarea { resize: vertical; min-height: 96px; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; } .row > .narrow { flex: 0 0 36%; }
+  .hint { font-size: 13px; color: var(--sub); margin-top: 5px; }
+  .err { font-size: 13px; color: var(--danger); margin-top: 5px; display: none; }
+  .bad ~ .err { display: block; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .drop { display: block; border: 1.5px dashed #b8c0c8; border-radius: 12px; padding: 18px 12px; text-align: center; color: var(--sub); font-size: 14px; cursor: pointer; background: #fafbfc; }
+  .drop.over { border-color: var(--accent); background: var(--accent-bg); }
+  .drop b { color: var(--accent); }
+  .files { list-style: none; margin: 10px 0 0; padding: 0; }
+  .files li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+  .files li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .files li em { font-style: normal; color: var(--sub); font-size: 12px; white-space: nowrap; }
+  .files li button { border: none; background: none; color: var(--danger); font-size: 14px; padding: 2px 6px; cursor: pointer; }
+  .btn { display: block; width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .pri { background: var(--accent); color: #fff; } .pri:disabled { background: #9db9e8; }
+  .sub { background: var(--card); color: var(--accent); border: 1px solid var(--line); }
+  .privacy { font-size: 12px; color: var(--sub); margin: 12px 2px 0; }
+  .alert { background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; display: none; }
+  .done { text-align: center; padding: 26px 16px; }
+  .done .mark { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 30px; line-height: 56px; margin: 0 auto 10px; }
+  .done h2 { font-size: 19px; margin: 0 0 6px; }
+  .done .no { font-size: 22px; font-weight: 700; letter-spacing: .04em; margin: 10px 0 2px; }
+  dl.sum { text-align: left; font-size: 14px; margin: 16px 0 0; border-top: 1px solid var(--line); }
+  dl.sum div { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  dl.sum dt { flex: 0 0 7.5em; color: var(--sub); } dl.sum dd { margin: 0; flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all; }
+  #busy { position: fixed; inset: 0; background: rgba(255,255,255,.75); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 50; font-size: 15px; }
+  #busy.show { display: flex; }
+  .spin { width: 34px; height: 34px; border: 3px solid var(--accent-bg); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>工事のご依頼</h1><p>株式会社大志（原状回復・内装工事）</p></div></header>
+<main id="main"></main>
+<div id="busy"><div class="spin"></div><div id="busymsg">送信しています…</div></div>
+
+<script>
+let BOOT = /*BOOT*/null || { key: '', company: '' };
+// Google の外に置く版（tools/build_bundle.py が作る 公開用/依頼フォーム/index.html）では、送信先の公開URLが入る。
+// 空なら Apps Script の画面として動く（google.script.run）
+const API = "https://script.google.com/macros/s/AKfycbx9pa7Rsg5JwBnzvEBcyHr6ktkWsjy5WswIL3iHGj4ZMOXoe0MO9VYkgORzc43uu3-knQ/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MAX_FILES = 10, MAX_BYTES = 10 * 1024 * 1024;
+const MEMO = 'taishi-intake-v1';   // ご担当者情報を次回のために端末に覚える
+let FILES = [];
+
+function call(fn, ...args) {
+  if (!API) return new Promise((ok, ng) => google.script.run.withSuccessHandler(ok).withFailureHandler(ng)[fn](...args));
+  // Content-Type を付けない（text/plain）ので、他のサイトからでも事前確認なしで送れる。
+  // ログイン情報（cookie）は送らない → Google のアカウント切り替えのエラーが起きない
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit', redirect: 'follow' })
+    .then(r => { if (!r.ok) throw new Error('通信エラー（' + r.status + '）'); return r.json(); })
+    .then(r => { if (!r.ok) throw new Error(r.error || '受付できませんでした'); return r.result; });
+}
+function busy(msg) { $('busy').classList.toggle('show', !!msg); if (msg) $('busymsg').textContent = msg; }
+function memo() { try { return JSON.parse(localStorage.getItem(MEMO) || '{}'); } catch (e) { return {}; } }
+function saveMemo(o) { try { localStorage.setItem(MEMO, JSON.stringify(o)); } catch (e) { /* 保存できなくてもよい */ } }
+
+const fld = (label, input, req, hint) => '<div class="f"><label>' + label + (req ? '<span class="req">必須</span>' : '<span class="opt">任意</span>') + '</label>' +
+  input + '<div class="err">入力してください</div>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+const inp = (id, attrs, val) => '<input id="' + id + '" ' + (attrs || '') + ' value="' + esc(val || '') + '">';
+
+function renderForm(keep) {
+  const m = memo();
+  const fixed = !!BOOT.company;
+  $('main').innerHTML =
+    '<div class="lead">下記をご入力のうえ「依頼を送信する」を押してください。内容を確認し、担当者よりご連絡いたします。</div>' +
+    '<div class="alert" id="alert"></div>' +
+    '<form id="fm" onsubmit="return false" autocomplete="on" novalidate>' +
+    '<div class="sec"><h2>ご依頼元</h2>' +
+      fld('管理会社名', inp('company', (fixed ? 'readonly' : 'required autocomplete="organization" placeholder="例: 株式会社〇〇不動産"'), fixed ? BOOT.company : (keep.company || m.company)), true) +
+      '<div class="row">' + fld('ご担当者名', inp('person', 'required autocomplete="name" placeholder="例: 山田"', keep.person || m.person), true) +
+      fld('ご連絡先', inp('contact', 'required placeholder="電話 または メール"', keep.contact || m.contact), true) + '</div>' +
+      '<div class="hint">ご依頼元の情報は、次回のためにこの端末に保存されます。</div>' +
+    '</div>' +
+    '<div class="sec"><h2>物件</h2>' +
+      '<div class="row">' + fld('物件名', inp('name', 'required placeholder="例: 〇〇マンション"'), true) +
+      '<div class="narrow">' + fld('部屋番号', inp('room', 'placeholder="例: 101"')) + '</div></div>' +
+      fld('住所', inp('address', 'required autocomplete="street-address" placeholder="例: 東京都目黒区東が丘1-10-16"'), true) +
+    '</div>' +
+    '<div class="sec"><h2>入居者</h2>' +
+      fld('入居者名', inp('tenant', 'required autocomplete="off" placeholder="例: 佐藤 太郎"'), true) +
+      fld('入居者の連絡先', inp('tenantTel', 'required type="tel" autocomplete="off" placeholder="例: 090-1234-5678"'), true) +
+    '</div>' +
+    '<div class="sec"><h2>立会・備考</h2>' +
+      '<div class="row">' + fld('立会日', inp('witness', 'type="date"')) + '<div class="narrow">' + fld('時刻', inp('witnessTime', 'type="time" step="900"')) + '</div></div>' +
+      '<div class="hint" style="margin:-8px 0 14px">未定の場合は空欄のままで結構です。</div>' +
+      fld('備考', '<textarea id="note" rows="4" placeholder="鍵の受け渡し方法、退去日、工事のご要望など"></textarea>') +
+    '</div>' +
+    '<div class="sec"><h2>資料（契約書類など）<span class="opt">任意</span></h2>' +
+      '<label class="drop" id="drop"><input type="file" id="file" multiple accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx" style="display:none" onchange="addFiles(this.files); this.value=\'\'">' +
+      '<b>ファイルを選ぶ</b>（または、ここにドラッグ）<br>PDF・写真・Word・Excel など　1ファイル10MB・' + MAX_FILES + '件まで</label>' +
+      '<ul class="files" id="files"></ul>' +
+    '</div>' +
+    '<div class="hp" aria-hidden="true"><label>website<input id="website" tabindex="-1" autocomplete="off"></label></div>' +
+    '<button type="button" class="btn pri" id="sendbtn" onclick="send()">依頼を送信する</button>' +
+    '<div class="privacy">ご入力いただいた個人情報は、本件の工事のご連絡・手配にのみ使用し、適切に管理いたします。</div>' +
+    '</form>';
+  if (keep.next) setTimeout(() => $('name').focus(), 50);
+  const d = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  $('fm').addEventListener('input', e => { if (e.target.classList) e.target.classList.remove('bad'); });
+  renderFiles();
+}
+
+// ------------------------------------------------ 資料
+async function addFiles(list) {
+  const ng = [];
+  for (const f0 of Array.from(list || [])) {
+    if (FILES.length >= MAX_FILES) { ng.push('「' + f0.name + '」（' + MAX_FILES + '件まで）'); continue; }
+    const f = await shrinkImage(f0);
+    if (f.size > MAX_BYTES) { ng.push('「' + f0.name + '」（10MB を超えています）'); continue; }
+    if (!f.size) { ng.push('「' + f0.name + '」（空のファイル）'); continue; }
+    FILES.push(f);
+  }
+  renderFiles();
+  if (ng.length) showAlert('次のファイルは追加できませんでした：' + ng.join('、'));
+}
+function renderFiles() {
+  const ul = $('files'); if (!ul) return;
+  ul.innerHTML = FILES.map((f, i) => '<li><span>📄 ' + esc(f.name) + '</span><em>' + size(f.size) + '</em><button type="button" onclick="removeFile(' + i + ')" aria-label="削除">✕</button></li>').join('');
+}
+function removeFile(i) { FILES.splice(i, 1); renderFiles(); }
+function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+/** 写真は長い辺 2000px の JPEG に縮小（1.5MB 以下ならそのまま） */
+function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= 1.5 * 1048576) return Promise.resolve(file);
+  return new Promise(ok => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => ok(b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(file); };
+    img.src = url;
+  });
+}
+function toBase64(blob) {
+  return new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ng(r.error); r.readAsDataURL(blob); });
+}
+
+// ------------------------------------------------ 送信
+function showAlert(msg) { const a = $('alert'); a.textContent = msg; a.style.display = msg ? 'block' : 'none'; if (msg) a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+async function send() {
+  showAlert('');
+  const v = id => $(id).value.trim();
+  const need = ['company', 'person', 'contact', 'name', 'address', 'tenant', 'tenantTel'];
+  const bad = need.filter(id => !v(id));
+  need.forEach(id => $(id).classList.toggle('bad', bad.indexOf(id) >= 0));
+  if (bad.length) { $(bad[0]).focus(); $(bad[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+  const f = {
+    key: BOOT.key, website: v('website'),
+    '管理会社': v('company'), 'ご担当者': v('person'), 'ご担当者連絡先': v('contact'),
+    '物件名': v('name'), '部屋番号': v('room'), '住所': v('address'),
+    '入居者名': v('tenant'), '入居者連絡先': v('tenantTel'),
+    '立会日': v('witness'), '立会時刻': v('witness') ? v('witnessTime') : '', '備考': v('note'),
+    files: FILES.length,
+  };
+  $('sendbtn').disabled = true;
+  busy('送信しています…');
+  let res;
+  try {
+    res = await call('formSubmit', f);
+  } catch (e) {
+    busy(''); $('sendbtn').disabled = false;
+    return showAlert('送信できませんでした：' + (e && e.message || e) + '　時間をおいてもう一度お試しください。');
+  }
+  saveMemo({ company: BOOT.company ? memo().company : f['管理会社'], person: f['ご担当者'], contact: f['ご担当者連絡先'] });
+
+  const failed = [];
+  if (res.token) {
+    for (let i = 0; i < FILES.length; i++) {
+      busy('資料を送信しています… ' + (i + 1) + ' / ' + FILES.length);
+      try {
+        const data = await toBase64(FILES[i]);
+        await call('formUpload', res.receipt, res.token, { name: FILES[i].name, mime: FILES[i].type || 'application/octet-stream', data: data });
+      } catch (e) { failed.push(FILES[i].name); }
+    }
+    try { await call('formFinish', res.receipt, res.token); } catch (e) { /* 30分後には案件管理側で自動的に登録される */ }
+  }
+  busy('');
+  renderDone(res.receipt, f, FILES.length - failed.length, failed);
+}
+
+function renderDone(receipt, f, nFiles, failed) {
+  const rows = [
+    ['管理会社', f['管理会社']], ['ご担当者', f['ご担当者'] + '（' + f['ご担当者連絡先'] + '）'],
+    ['物件', f['物件名'] + (f['部屋番号'] ? ' ' + f['部屋番号'] : '')], ['住所', f['住所']],
+    ['入居者', f['入居者名'] + '（' + f['入居者連絡先'] + '）'],
+    ['立会日', f['立会日'] ? f['立会日'].replace(/-/g, '/') + (f['立会時刻'] ? ' ' + f['立会時刻'] : '') : '未定'],
+    ['備考', f['備考'] || '—'], ['資料', nFiles ? nFiles + '件' : 'なし'],
+  ];
+  $('main').innerHTML = '<div class="sec done"><div class="mark">✓</div><h2>ご依頼を受け付けました</h2>' +
+    '<div class="hint">内容を確認し、担当者よりご連絡いたします。</div>' +
+    '<div class="no">' + esc(receipt) + '</div><div class="hint">受付番号（お問い合わせの際にお伝えください）</div>' +
+    (failed.length ? '<div class="alert" style="display:block;margin-top:14px;text-align:left">次の資料は送信できませんでした。お手数ですが、受付番号を添えてメール等でお送りください：<br>' + failed.map(esc).join('、') + '</div>' : '') +
+    '<dl class="sum">' + rows.map(r => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl></div>' +
+    '<button type="button" class="btn sub" onclick="again()">続けて別の物件を依頼する</button>';
+  window.scrollTo(0, 0);
+}
+
+function again() {
+  FILES = [];
+  renderForm({ next: true });
+  window.scrollTo(0, 0);
+}
+
+// Google の外に置く版は、リンクの ?k=依頼キー から会社名を問い合わせてから表示する
+(async function start() {
+  if (API) {
+    const k = new URLSearchParams(location.search).get('k') || '';
+    if (k) {
+      $('main').innerHTML = '<div class="lead">読み込んでいます…</div>';
+      try { BOOT = await call('formLookup', k); } catch (e) { BOOT = { key: '', company: '' }; }
+    }
+  }
+  renderForm({});
+})();
+</script>
+</body>
+</html>
