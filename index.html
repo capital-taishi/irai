@@ -103,7 +103,7 @@ function renderForm(keep) {
     '<div class="sec"><h2>ご依頼元</h2>' +
       fld('管理会社名', inp('company', (fixed ? 'readonly' : 'required autocomplete="organization" placeholder="例: 株式会社〇〇不動産"'), fixed ? BOOT.company : (keep.company || m.company)), true) +
       '<div class="row">' + fld('ご担当者名', inp('person', 'required autocomplete="name" placeholder="例: 山田"', keep.person || m.person), true) +
-      fld('ご連絡先', inp('contact', 'required placeholder="電話 または メール"', keep.contact || m.contact), true) + '</div>' +
+      fld('ご連絡先', inp('contact', 'placeholder="電話 または メール"', keep.contact || m.contact)) + '</div>' +
       '<div class="hint">ご依頼元の情報は、次回のためにこの端末に保存されます。</div>' +
     '</div>' +
     '<div class="sec"><h2>物件</h2>' +
@@ -184,7 +184,7 @@ function showAlert(msg) { const a = $('alert'); a.textContent = msg; a.style.dis
 async function send() {
   showAlert('');
   const v = id => $(id).value.trim();
-  const need = ['company', 'person', 'contact', 'name', 'address', 'tenant', 'tenantTel'];
+  const need = ['company', 'person', 'name', 'address', 'tenant', 'tenantTel'];   // ご連絡先は任意
   const bad = need.filter(id => !v(id));
   need.forEach(id => $(id).classList.toggle('bad', bad.indexOf(id) >= 0));
   if (bad.length) { $(bad[0]).focus(); $(bad[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -225,7 +225,7 @@ async function send() {
 
 function renderDone(receipt, f, nFiles, failed) {
   const rows = [
-    ['管理会社', f['管理会社']], ['ご担当者', f['ご担当者'] + '（' + f['ご担当者連絡先'] + '）'],
+    ['管理会社', f['管理会社']], ['ご担当者', f['ご担当者'] + (f['ご担当者連絡先'] ? '（' + f['ご担当者連絡先'] + '）' : '')],
     ['物件', f['物件名'] + (f['部屋番号'] ? ' ' + f['部屋番号'] : '')], ['住所', f['住所']],
     ['入居者', f['入居者名'] + '（' + f['入居者連絡先'] + '）'],
     ['立会日', f['立会日'] ? f['立会日'].replace(/-/g, '/') + (f['立会時刻'] ? ' ' + f['立会時刻'] : '') : '未定'],
