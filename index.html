@@ -59,6 +59,34 @@
   #busy.show { display: flex; }
   .spin { width: 34px; height: 34px; border: 3px solid var(--accent-bg); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; }
   @keyframes sp { to { transform: rotate(360deg); } }
+  /* タブ（依頼用リンクから開いたときだけ） */
+  .tabs { display: flex; gap: 6px; background: #e8eaed; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { flex: 1; border: none; background: none; border-radius: 9px; padding: 9px 4px; font-size: 15px; font-weight: 600; color: var(--sub); cursor: pointer; }
+  .tabs button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  /* 依頼済みの案件 */
+  .pinbox { text-align: center; padding: 22px 16px; }
+  .pinbox input { max-width: 220px; margin: 10px auto 0; display: block; text-align: center; font-size: 22px; letter-spacing: .3em; }
+  #pin { -webkit-text-security: disc; }   /* 入力した数字を伏せる（type=password だとパスワードの保存を勧められるため） */
+  .pinbox .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); margin: 10px 0 14px; }
+  .pinbox .chk input { width: auto; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chips button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; color: var(--text); }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips button.warn:not(.on) { border-color: #f2b8b5; color: var(--danger); }
+  .search { margin-bottom: 10px; }
+  .case { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .case .top { display: flex; align-items: flex-start; gap: 8px; }
+  .case .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; word-break: break-all; }
+  .badge { flex: 0 0 auto; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; background: #e8eaed; color: var(--sub); white-space: nowrap; }
+  .badge.b-blue { background: var(--accent-bg); color: var(--accent); } .badge.b-orange { background: #fef0e1; color: #b05a00; } .badge.b-green { background: var(--ok-bg); color: var(--ok); }
+  .case dl { margin: 8px 0 0; font-size: 14px; }
+  .case dl div { display: flex; gap: 10px; padding: 3px 0; } .case dt { flex: 0 0 6.5em; color: var(--sub); } .case dd { margin: 0; flex: 1; min-width: 0; word-break: break-all; }
+  .docs { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+  .docs .st { flex: 1; } .docs .ng { color: var(--danger); font-weight: 600; } .docs .okc { color: var(--ok); font-weight: 600; } .docs .wait { color: #b05a00; }
+  .docs button { border: 1px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 9px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .note { background: var(--ok-bg); color: var(--ok); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 30px 0; }
+  .linkbtn { border: none; background: none; color: var(--accent); font-size: 13px; padding: 4px 2px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -76,6 +104,9 @@ const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']
 const MAX_FILES = 10, MAX_BYTES = 10 * 1024 * 1024;
 const MEMO = 'taishi-intake-v1';   // ご担当者情報を次回のために端末に覚える
 let FILES = [];
+let VIEW = 'new';                 // new: 新しく依頼する / list: 依頼済みの案件（依頼用リンクから開いたときだけ）
+let LIST = null, LFILTER = 'all', LQUERY = '', LNOTE = '';
+const PINKEY = () => 'taishi-pin-' + BOOT.key;
 
 function call(fn, ...args) {
   if (!API) return new Promise((ok, ng) => google.script.run.withSuccessHandler(ok).withFailureHandler(ng)[fn](...args));
@@ -96,7 +127,7 @@ const inp = (id, attrs, val) => '<input id="' + id + '" ' + (attrs || '') + ' va
 function renderForm(keep) {
   const m = memo();
   const fixed = !!BOOT.company;
-  $('main').innerHTML =
+  $('main').innerHTML = tabs() +
     '<div class="lead">下記をご入力のうえ「依頼を送信する」を押してください。内容を確認し、担当者よりご連絡いたします。</div>' +
     '<div class="alert" id="alert"></div>' +
     '<form id="fm" onsubmit="return false" autocomplete="on" novalidate>' +
@@ -231,7 +262,7 @@ function renderDone(receipt, f, nFiles, failed) {
     ['立会日', f['立会日'] ? f['立会日'].replace(/-/g, '/') + (f['立会時刻'] ? ' ' + f['立会時刻'] : '') : '未定'],
     ['備考', f['備考'] || '—'], ['資料', nFiles ? nFiles + '件' : 'なし'],
   ];
-  $('main').innerHTML = '<div class="sec done"><div class="mark">✓</div><h2>ご依頼を受け付けました</h2>' +
+  $('main').innerHTML = tabs() + '<div class="sec done"><div class="mark">✓</div><h2>ご依頼を受け付けました</h2>' +
     '<div class="hint">内容を確認し、担当者よりご連絡いたします。</div>' +
     '<div class="no">' + esc(receipt) + '</div><div class="hint">受付番号（お問い合わせの際にお伝えください）</div>' +
     (failed.length ? '<div class="alert" style="display:block;margin-top:14px;text-align:left">次の資料は送信できませんでした。お手数ですが、受付番号を添えてメール等でお送りください：<br>' + failed.map(esc).join('、') + '</div>' : '') +
@@ -244,6 +275,126 @@ function again() {
   FILES = [];
   renderForm({ next: true });
   window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------ 依頼済みの案件（依頼キー＋暗証番号）
+function tabs() {
+  if (!BOOT.company || !API) return '';
+  return '<div class="tabs"><button type="button" class="' + (VIEW === 'new' ? 'on' : '') + '" onclick="go(\'new\')">新しく依頼する</button>' +
+    '<button type="button" class="' + (VIEW === 'list' ? 'on' : '') + '" onclick="go(\'list\')">依頼済みの案件</button></div>';
+}
+function go(v) {
+  if (v === VIEW) return;
+  VIEW = v;
+  LNOTE = '';
+  if (v === 'new') { FILES = []; renderForm({}); } else showList();
+  window.scrollTo(0, 0);
+}
+function savedPin() { try { return sessionStorage.getItem(PINKEY()) || localStorage.getItem(PINKEY()) || ''; } catch (e) { return ''; } }
+function forgetPin() { try { sessionStorage.removeItem(PINKEY()); localStorage.removeItem(PINKEY()); } catch (e) { /* なくてもよい */ } }
+
+function renderPin(err) {
+  $('main').innerHTML = tabs() + '<div class="sec pinbox"><h2 style="margin-bottom:4px">依頼済みの案件</h2>' +
+    '<div class="hint">ご依頼いただいた案件の状況・発注金額・資料の有無をご覧いただけます。<br>大志からお伝えした暗証番号（6桁）を入力してください。</div>' +
+    '<input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" onkeydown="if(event.key===\'Enter\')enterPin()">' +
+    '<label class="chk"><input type="checkbox" id="pinkeep">この端末に覚える</label>' +
+    (err ? '<div class="alert" style="display:block">' + esc(err) + '</div>' : '') +
+    '<button type="button" class="btn pri" onclick="enterPin()">表示する</button>' +
+    '<div class="hint" style="margin-top:12px">暗証番号がわからない場合は、担当者にお問い合わせください。</div></div>';
+  setTimeout(() => $('pin') && $('pin').focus(), 50);
+}
+function enterPin() {
+  const p = $('pin').value.replace(/\D/g, '');
+  if (p.length !== 6) return renderPin('6桁の数字を入力してください');
+  try { sessionStorage.setItem(PINKEY(), p); if ($('pinkeep').checked) localStorage.setItem(PINKEY(), p); } catch (e) { /* 保存できなくても表示はできる */ }
+  showList(true);
+}
+async function showList(force) {
+  const pin = savedPin();
+  if (!pin) return renderPin('');
+  if (!LIST || force) {
+    LNOTE = '';
+    $('main').innerHTML = tabs() + '<div class="lead">読み込んでいます…</div>';
+    try { LIST = await call('formCases', BOOT.key, pin); }
+    catch (e) {
+      LIST = null;
+      const m = (e && e.message) || String(e);
+      if (/暗証番号/.test(m)) forgetPin();
+      return /暗証番号|リンク|ご利用/.test(m) ? renderPin(m) : ($('main').innerHTML = tabs() + '<div class="alert" style="display:block">読み込めませんでした：' + esc(m) + '</div>');
+    }
+    if (VIEW !== 'list') return;
+  }
+  renderList();
+}
+const isOpen = c => !c.done;
+const noDocs = c => !c.docs && !c.docsPending;
+function renderList() {
+  const C = LIST.cases;
+  const chip = (k, label, n, cls) => '<button type="button" class="' + (LFILTER === k ? 'on ' : '') + (cls || '') + '" onclick="setFilter(\'' + k + '\')">' + label + ' ' + n + '</button>';
+  const h = tabs() + (LNOTE ? '<div class="note">' + esc(LNOTE) + '</div>' : '') +
+    '<div class="chips">' + chip('all', 'すべて', C.length) + chip('open', '進行中', C.filter(isOpen).length) + chip('done', '完了', C.filter(c => c.done).length) +
+    chip('nodocs', '資料なし', C.filter(noDocs).length, C.some(noDocs) ? 'warn' : '') + '</div>' +
+    '<input class="search" id="lq" type="search" placeholder="物件名で探す" value="' + esc(LQUERY) + '" oninput="LQUERY=this.value;renderListBody()">' +
+    '<div id="lbody"></div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:4px"><button type="button" class="linkbtn" onclick="showList(true)">最新の状態に更新</button>' +
+    '<button type="button" class="linkbtn" onclick="forgetPin();LIST=null;renderPin(\'\')">暗証番号を入れ直す</button></div>' +
+    '<input type="file" id="docfile" multiple accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx" style="display:none" onchange="sendDocs(this.files); this.value=\'\'">';
+  $('main').innerHTML = h;
+  renderListBody();
+}
+function setFilter(k) { LFILTER = k; renderList(); }
+function renderListBody() {
+  const C = LIST.cases;
+  const q = LQUERY.trim().toLowerCase();
+  const pass = c => (LFILTER === 'open' ? isOpen(c) : LFILTER === 'done' ? c.done : LFILTER === 'nodocs' ? noDocs(c) : true) &&
+    (!q || (c.name + ' ' + c.room + ' ' + c.work).toLowerCase().indexOf(q) >= 0);
+  const shown = C.filter(pass);
+  const color = s => s === '完了' ? 'b-green' : s === '工事中' ? 'b-orange' : (s === '立会予定' || s === '立会済') ? 'b-blue' : '';
+  const yen = n => n === null || n === undefined ? '未定' : '¥' + Number(n).toLocaleString('ja-JP') + '（税抜）';
+  const row = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+  $('lbody').innerHTML = shown.map(c => {
+    const i = C.indexOf(c);
+    const docs = c.docsPending ? '<span class="wait">📨 送信済み ' + c.docsPending + '件（確認中）</span>' : c.docs ? '<span class="okc">✓ 資料あり</span>' : '<span class="ng">資料が届いていません</span>';
+    return '<div class="case"><div class="top"><div class="nm">' + esc(c.name + (c.room ? ' ' + c.room : '')) + '</div><span class="badge ' + color(c.status) + '">' + esc(c.status || '—') + '</span></div><dl>' +
+      row('ご依頼日', c.date || '—') + row('ご依頼内容', c.work || '確認中') +
+      (c.witness ? row('立会・現調', c.witness) : '') +
+      (c.done ? row('完了日', c.finished || '—') : row('完了予定', c.due || '未定')) +
+      row('発注金額', yen(c.amount)) + '</dl>' +
+      '<div class="docs"><div class="st">' + docs + '</div><button type="button" onclick="pickDocs(' + i + ')">' + (c.docs || c.docsPending ? '資料を追加' : '資料を送る') + '</button></div></div>';
+  }).join('') || '<div class="empty">' + (C.length ? '該当する案件はありません' : 'まだご依頼の案件はありません') + '</div>';
+}
+let DOC_TARGET = -1;
+function pickDocs(i) { DOC_TARGET = i; $('docfile').click(); }
+async function sendDocs(list) {
+  const c = LIST.cases[DOC_TARGET];
+  if (!c) return;
+  const files = [], ng = [];
+  for (const f0 of Array.from(list || [])) {
+    if (files.length >= MAX_FILES) { ng.push(f0.name + '（' + MAX_FILES + '件まで）'); continue; }
+    const f = await shrinkImage(f0);
+    if (!f.size || f.size > MAX_BYTES) { ng.push(f0.name + (f.size ? '（10MB を超えています）' : '（空のファイル）')); continue; }
+    files.push(f);
+  }
+  if (!files.length) { if (ng.length) alert('送れませんでした：' + ng.join('、')); return; }
+  if (!confirm((c.name + (c.room ? ' ' + c.room : '')) + ' に資料 ' + files.length + '件を送りますか？')) return;
+  busy('資料を送信しています…');
+  let res;
+  try { res = await call('formDocsStart', BOOT.key, savedPin(), c.id, files.length); }
+  catch (e) { busy(''); return alert('送信できませんでした：' + ((e && e.message) || e)); }
+  const failed = ng.slice();
+  for (let i = 0; i < files.length; i++) {
+    busy('資料を送信しています… ' + (i + 1) + ' / ' + files.length);
+    try { await call('formUpload', res.receipt, res.token, { name: files[i].name, mime: files[i].type || 'application/octet-stream', data: await toBase64(files[i]) }); }
+    catch (e) { failed.push(files[i].name); }
+  }
+  let sent = files.length - (failed.length - ng.length);
+  try { const fin = await call('formFinish', res.receipt, res.token); if (fin && fin.files !== undefined) sent = fin.files; } catch (e) { /* 30分後には案件管理側で処理される */ }
+  busy('');
+  c.docsPending = (c.docsPending || 0) + sent;
+  LNOTE = sent ? '「' + c.name + (c.room ? ' ' + c.room : '') + '」に資料 ' + sent + '件を送信しました（受付番号 ' + res.receipt + '）。' : '';
+  renderList();
+  window.scrollTo(0, 0);
+  if (failed.length) alert('次の資料は送信できませんでした。お手数ですが、受付番号を添えてメール等でお送りください：\n' + failed.join('、'));
 }
 
 // Google の外に置く版は、リンクの ?k=依頼キー から会社名を問い合わせてから表示する
